@@ -1,8 +1,16 @@
-# Přesměrování na https://adamvaculcik.cz (bez www)
 RewriteEngine On
-RewriteCond %{HTTPS} off [OR]
-RewriteCond %{HTTP_HOST} ^www\. [NC]
-RewriteRule ^ https://adamvaculcik.cz%{REQUEST_URI} [L,R=301]
+
+# Adresa s www přesměruje na adresu bez www (zachová http/https)
+RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+RewriteCond %{HTTPS} on
+RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
+RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+RewriteRule ^ http://%1%{REQUEST_URI} [L,R=301]
+
+# Vynucení HTTPS – zapni AŽ po aktivaci certifikátu Let's Encrypt ve Wedosu
+# (smaž znak # na dvou řádcích níže):
+# RewriteCond %{HTTPS} off
+# RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
 <IfModule mod_expires.c>
   ExpiresActive On
